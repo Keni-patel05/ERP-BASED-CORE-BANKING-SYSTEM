@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- Report Action -->
+
+    <record id="action_account_statement_report"
+            model="ir.actions.report">
+
+        <field name="name">Account Statement</field>
+
+        <field name="model">bank.accounts</field>
+
+        <field name="report_type">qweb-pdf</field>
+
+        <field name="report_name">BMS.account_statement_template</field>
+
+        <field name="report_file">BMS.account_statement_template</field>
+
+        <field name="binding_model_id"
+               ref="model_bank_accounts"/>
+
+        <field name="binding_type">report</field>
+
+    </record>
+
+    <!-- QWeb Template -->
+
+    <template id="account_statement_template">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs"
+               t-as="account">
+
+                <t t-call="web.basic_layout">
+
+                    <div class="page">
+
+                        <!-- Branch Info -->
+
+                        <div style="
+                            text-align:left;
+                            margin-bottom:4px;
+                        ">
+
+                            <strong style="font-size:15px;">
+
+                                <t t-esc="account.branch_id.name"/>
+
+                            </strong>
+
+                            <br/>
+
+                            Branch Code :
+                            <t t-esc="account.branch_id.branch_code"/>
+
+                            <br/>
+
+                            IFSC :
+                            <t t-esc="account.branch_id.ifsc_code"/>
+
+                        </div>
+
+                        <!-- Title -->
+
+                        <h2 style="
+                            text-align:center;
+                            margin:16px 0 4px 0;
+                        ">
+                            Account Statement
+                        </h2>
+
+                        <div style="
+                            text-align:center;
+                            font-size:12px;
+                            color:#888;
+                            margin-bottom:12px;
+                        ">
+
+                            Generated :
+                            <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y %H:%M')"/>
+
+                        </div>
+
+                        <hr/>
+
+                        <!-- Account Info -->
+
+                        <table class="table table-sm"
+                               style="width:100%;">
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        Account Number
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <t t-esc="account.account_number"/>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        Customer Name
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <t t-esc="account.customer_id.customer_name"/>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        Account Type
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <t t-esc="dict(account._fields['account_type'].selection).get(account.account_type, '')"/>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        Status
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <t t-esc="dict(account._fields['status'].selection).get(account.status, '')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        Opened Date
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <t t-esc="account.opened_date.strftime('%d-%m-%Y') if account.opened_date else ''"/>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        Current Balance
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    ₹
+                                    <t t-esc="'{:,.2f}'.format(account.current_balance)"/>
+                                </td>
+
+                            </tr>
+
+                        </table>
+
+                        <br/>
+
+                        <!-- Transactions -->
+
+                        <h4>
+                            Transaction History
+                        </h4>
+
+                        <table class="table table-bordered table-sm"
+                               style="width:100%;">
+
+                            <thead style="
+                                background-color:#f0f0f0;
+                            ">
+
+                                <tr>
+
+                                    <th>
+                                        Transaction ID
+                                    </th>
+
+                                    <th>
+                                        Date
+                                    </th>
+
+                                    <th>
+                                        Type
+                                    </th>
+
+                                    <th>
+                                        Reference
+                                    </th>
+
+                                    <th>
+                                        Debit
+                                    </th>
+
+                                    <th>
+                                        Credit
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <t t-foreach="account.transaction_ids"
+                                   t-as="txn">
+
+                                    <tr>
+
+                                        <td>
+                                            <t t-esc="txn.transaction_id"/>
+                                        </td>
+
+                                        <td>
+                                            <t t-esc="txn.date.strftime('%d-%m-%Y %H:%M') if txn.date else ''"/>
+                                        </td>
+
+                                        <td>
+                                            <t t-esc="dict(txn._fields['transaction_type'].selection).get(txn.transaction_type, '')"/>
+                                        </td>
+
+                                        <td>
+                                            <t t-esc="txn.reference or '-'"/>
+                                        </td>
+
+                                        <td>
+                                            ₹
+                                            <t t-esc="'{:,.2f}'.format(txn.debit)"/>
+                                        </td>
+
+                                        <td>
+                                            ₹
+                                            <t t-esc="'{:,.2f}'.format(txn.credit)"/>
+                                        </td>
+
+                                        <td>
+                                            <t t-esc="dict(txn._fields['status'].selection).get(txn.status, '')"/>
+                                        </td>
+
+                                    </tr>
+
+                                </t>
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- Summary -->
+
+                        <table style="
+                            width:100%;
+                            margin-top:16px;
+                        ">
+
+                            <tr>
+
+                                <td style="text-align:right;">
+
+                                    <h4 style="margin:0;">
+
+                                        Current Balance :
+                                        ₹
+                                        <t t-esc="'{:,.2f}'.format(account.current_balance)"/>
+
+                                    </h4>
+
+                                </td>
+
+                            </tr>
+
+                        </table>
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

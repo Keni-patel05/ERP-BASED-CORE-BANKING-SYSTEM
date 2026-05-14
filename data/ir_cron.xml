@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="ir_cron_quarterly_interest" model="ir.cron">
+        <field name="name">Quarterly Savings Interest</field>
+        <field name="model_id" ref="model_bank_accounts"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_apply_quarterly_interest()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="ir_cron_check_fd_maturity" model="ir.cron">
+        <field name="name">Check FDS Maturity</field>
+        <field name="model_id" ref="model_bank_fds"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_fd_maturity()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="ir_cron_check_due_payments"
+        model="ir.cron">
+
+    <field name="name">Check Due Loan Payments</field>
+
+    <field name="model_id"
+           ref="model_bank_loan_payment"/>
+
+    <field name="state">code</field>
+
+    <field name="code">
+        model.cron_check_due_payments()
+    </field>
+
+    <field name="interval_number">1</field>
+
+    <field name="interval_type">days</field>
+
+    <field name="active">True</field>
+
+</record>
+
+
+<record id="ir_cron_check_overdue_loans"
+        model="ir.cron">
+
+    <field name="name">Check Loan Overdue</field>
+
+    <field name="model_id"
+           ref="model_bank_loans"/>
+
+    <field name="state">code</field>
+
+    <field name="code">
+        model.cron_check_overdue_loans()
+    </field>
+
+    <field name="interval_number">1</field>
+
+    <field name="interval_type">days</field>
+
+    <field name="active">True</field>
+
+</record>
+</odoo>

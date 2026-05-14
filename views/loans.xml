@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- =========================
+         LIST VIEW
+    ========================== -->
+
+    <record id="bank_loan_list" model="ir.ui.view">
+        <field name="name">bank.loan.list</field>
+        <field name="model">bank.loans</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="overdue_warning == True">
+
+                <field name="loan_number"/>
+                <field name="account_id"/>
+                <field name="loan_type"/>
+                <field name="repayment_type"/>
+                <field name="company_currency_id" invisible="1" optional="hide"/>
+                <field name="loan_amount"/>
+                <field name="interest_rate"/>
+                <field name="tenure_months"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="paid_amount"/>
+                <field name="remaining_amount"/>
+
+                <field name="state"
+                       widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-warning="state == 'approved'"
+                       decoration-info="state == 'running'"
+                       decoration-success="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"
+                />
+
+                <field name="overdue_warning"
+                       optional="hide"/>
+
+            </list>
+        </field>
+    </record>
+
+    <!-- =========================
+         FORM VIEW
+    ========================== -->
+
+    <record id="bank_loan_form" model="ir.ui.view">
+        <field name="name">bank.loan.form</field>
+        <field name="model">bank.loans</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <!-- ================= HEADER ================= -->
+
+                <header>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,approved,running,completed,cancelled"
+                           options="{'clickable': False}"
+                    />
+
+                    <button name="action_approve_loan"
+                            string="Approve"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                    />
+
+                </header>
+
+                <sheet>
+
+                    <!-- ================= TITLE ================= -->
+
+                    <div class="oe_title d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+
+                        <!-- Left -->
+                        <div>
+
+                            <h1 class="mb-0 fw-bold">
+                                <field name="loan_number"
+                                       readonly="1"/>
+                            </h1>
+
+                            <div class="d-flex align-items-center gap-2 mt-1 mb-1">
+
+                                <span class="fs-3 text-muted">
+                                    <field name="account_holder"
+                                           readonly="1"/>
+                                </span>
+
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-1">
+
+                                <field name="state"
+                                       widget="badge"
+                                       decoration-muted="state == 'draft'"
+                                       decoration-warning="state == 'approved'"
+                                       decoration-info="state == 'running'"
+                                       decoration-success="state == 'completed'"
+                                       decoration-danger="state == 'cancelled'"
+                                />
+
+                                <field name="loan_type"
+                                       widget="badge"/>
+
+                                <field name="repayment_type"
+                                       widget="badge"/>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ================= CARDS ================= -->
+
+                        <div class="d-flex gap-3 flex-wrap">
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+                                    Loan Amount
+                                </div>
+
+                                <div class="fw-500 fs-4">
+                                    <field name="loan_amount"
+                                           readonly="1"/>
+                                </div>
+
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+                                    Remaining Amount
+                                </div>
+
+                                <div class="fw-500 fs-4">
+                                    <field name="remaining_amount"
+                                           readonly="1"/>
+                                </div>
+
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+                                    Interest Rate (%)
+                                </div>
+
+                                <div class="fw-500 fs-4">
+                                    <field name="interest_rate"
+                                           readonly="1"/>%
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ================= BUTTONS ================= -->
+
+                    <div class="oe_button_box"
+                         name="button_box">
+
+                        <button name="action_view_payments"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-money">
+
+                            <field name="payment_count"
+                                   string="Payments"
+                                   widget="statinfo"/>
+
+                        </button>
+
+                        <button name="action_view_pending_payments"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-clock-o">
+
+                            <field name="pending_payment_count"
+                                   string="Pending"
+                                   widget="statinfo"/>
+
+                        </button>
+
+                        <button name="action_view_due_payments"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-warning">
+
+                            <field name="due_payment_count"
+                                   string="Due"
+                                   widget="statinfo"/>
+
+                        </button>
+
+                    </div>
+
+                    <!-- ================= DETAILS ================= -->
+
+                    <group>
+
+                        <group string="Loan Details">
+
+                            <field name="account_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="loan_type"
+                                   readonly="state != 'draft'"/>
+                            <field name="repayment_type"
+                                   readonly="state != 'draft'"/>
+                            <field name="tenure_months"
+                                   readonly="state != 'draft'"/>
+
+                        </group>
+
+                        <group string="Financial Details">
+
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="loan_amount"
+                                   readonly="state != 'draft'"/>
+                            <field name="interest_rate"
+                                   readonly="1"/>
+                            <field name="emi_amount"
+                                   readonly="1"
+                                   invisible="repayment_type != 'emi'"
+                            />
+                            <field name="total_payable_amount"
+                                   readonly="1"/>
+                        </group>
+
+                    </group>
+
+                    <group>
+
+                        <group string="Dates">
+
+                            <field name="start_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="end_date"
+                                   readonly="1"/>
+                            <field name="next_due_date"
+                                   readonly="1"/>
+
+                        </group>
+
+                        <group string="Payment Status">
+
+                            <field name="paid_amount"
+                                   readonly="1"/>
+                            <field name="remaining_amount"
+                                   readonly="1"/>
+                            <field name="overdue_warning"
+                                   readonly="1"/>
+
+                        </group>
+                    </group>
+
+                    <!-- ================= NOTEBOOK ================= -->
+
+                    <notebook>
+                        <page string="Payments">
+                            <field name="payment_ids">
+                                <list delete="0"
+                                      decoration-danger="status == 'due'">
+
+                                    <field name="payment_date"/>
+                                    <field name="company_currency_id" invisible="1"/>
+                                    <field name="amount"/>
+                                    <field name="penalty_amount"/>
+                                    <field name="total_amount"/>
+                                    <field name="status"
+                                           widget="badge"
+                                           decoration-success="status == 'done'"
+                                           decoration-danger="status == 'fail'"
+                                           decoration-warning="status == 'due'"
+                                           decoration-muted="status == 'draft'"
+                                    />
+
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+
+        </field>
+    </record>
+
+    <record id="bank_loan_action" model="ir.actions.act_window">
+        <field name="name">Loans</field>
+        <field name="res_model">bank.loans</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_primary_loan"
+              name="Loans"
+              parent="menu_bank_root"
+              action="bank_loan_action"
+              sequence="6"/>
+
+</odoo>

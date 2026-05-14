@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="transaction_list_view" model="ir.ui.view">
+        <field name="name">bank.transaction.list</field>
+        <field name="model">bank.transactions</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="transaction_id"/>
+<!--                <field name="account_id"/>-->
+<!--                <field name="account_holder"/>-->
+                <field name="transaction_type"/>
+                <field name="mode"/>
+                <field name="transfer_account_id"
+                       invisible="transaction_type != 'transfer'"/>
+                <field name="transfer_holder"
+                       invisible="transaction_type != 'transfer'"/>
+                <field name="company_currency_id" invisible="1" optional="hide"/>
+                <field name="amount"/>
+                <field name="debit"/>
+                <field name="credit"/>
+
+                <field name="status"
+                       widget="badge"
+                       decoration-muted="status == 'draft'"
+                       decoration-success="status == 'done'"
+                       decoration-danger="status == 'fail'"
+                />
+
+                <field name="reference" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="transaction_form_view" model="ir.ui.view">
+        <field name="name">bank.transaction.form</field>
+        <field name="model">bank.transactions</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-check"
+                            invisible="status != 'draft'"/>
+                    <field name="status"
+                           widget="statusbar"
+                           statusbar_visible="draft,done,fail"
+                           options="{'clickable': False}"/>
+                </header>
+
+                <sheet>
+
+                    <!-- Title -->
+                    <div class="oe_title d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+                        <div>
+                            <h1 class="mb-0 fw-bold">
+                                <field name="transaction_id"/>
+                            </h1>
+
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <field name="transaction_type" widget="badge"/>
+                                <field name="mode" widget="badge"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Account Details">
+                            <field name="date"
+                                   readonly="status != 'draft'"/>
+                            <field name="account_id"
+                                   readonly="status != 'draft'"/>
+                            <field name="account_holder"/>
+                        </group>
+
+                        <group string="Transaction Details">
+                            <field name="transaction_type"
+                                   readonly="status != 'draft'"/>
+                            <field name="mode"
+                                   readonly="status != 'draft'"/>
+                            <field name="transfer_account_id"
+                                   invisible="transaction_type != 'transfer'"
+                                   readonly="status != 'draft'"/>
+
+                            <field name="transfer_holder"
+                                   invisible="transaction_type != 'transfer'"/>
+
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="amount"
+                                   readonly="status != 'draft'"/>
+
+                            <!--                            <field name="custom_amount"/>-->
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Ledger Information">
+                            <field name="debit" readonly="1"/>
+                            <field name="credit" readonly="1"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!--    <record id="transaction_search_view" model="ir.ui.view">-->
+    <!--        <field name="name">bank.transaction.search</field>-->
+    <!--        <field name="model">bank.transactions</field>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <search>-->
+    <!--                <field name="transaction_id"/>-->
+    <!--                <field name="account_id"/>-->
+
+    <!--                <filter name="deposit"-->
+    <!--                        string="Deposit"-->
+    <!--                        domain="[('transaction_type','=','deposit')]"/>-->
+
+    <!--                <filter name="withdraw"-->
+    <!--                        string="Withdraw"-->
+    <!--                        domain="[('transaction_type','=','withdraw')]"/>-->
+
+    <!--                <filter name="transfer"-->
+    <!--                        string="Transfer"-->
+    <!--                        domain="[('transaction_type','=','transfer')]"/>-->
+
+    <!--                <group expand="0" string="Group By">-->
+    <!--                    <filter string="Transaction Type"-->
+    <!--                            context="{'group_by':'transaction_type'}"/>-->
+
+    <!--                    <filter string="Status"-->
+    <!--                            context="{'group_by':'status'}"/>-->
+    <!--                </group>-->
+    <!--            </search>-->
+    <!--        </field>-->
+    <!--    </record>-->
+
+    <!-- ACTION -->
+    <record id="bank_transaction_action" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">bank.transactions</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_transaction"
+              name="Transactions"
+              action="bank_transaction_action"
+              parent="menu_bank_root"
+              sequence="4"/>
+
+</odoo>

@@ -1,0 +1,29 @@
+<odoo>
+    <data>
+
+        <record model="ir.module.category" id="module_category_profile">
+            <field name="name">Access</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record model="res.groups.privilege" id="res_groups_profile_mgt">
+            <field name="name">Access</field>
+            <field name="sequence">50</field>
+            <field name="category_id" ref="module_category_profile"/>
+        </record>
+
+        <record id="group_profile_mgt_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_profile_mgt"/>
+        </record>
+
+        <record id="group_profile_mgt_admin" model="res.groups">
+            <field name="name">Admin</field>
+            <field name="sequence">20</field>
+            <field name="implied_ids" eval="[(4, ref('group_profile_mgt_user'), 0)]"/>
+            <field name="privilege_id" ref="res_groups_profile_mgt"/>
+        </record>
+
+    </data>
+</odoo>

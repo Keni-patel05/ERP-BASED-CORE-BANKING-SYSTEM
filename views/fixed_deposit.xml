@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="bank_fds_view" model="ir.ui.view">
+        <field name="name">bank.fds.list</field>
+        <field name="model">bank.fds</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="fd_number"/>
+                <field name="account_id"/>
+                <field name="account_holder"/>
+                <field name="company_currency_id" invisible="1" optional="hide"/>
+                <field name="deposit_amount"/>
+                <field name="tenure_months"/>
+                <field name="interest_rate"/>
+                <field name="start_date"/>
+                <field name="confirmed_date"/>
+                <field name="maturity_date"/>
+                <field name="maturity_amount"/>
+                <field name="maturity_action"/>
+
+                <field name="status"
+                       widget="badge"
+                       decoration-muted="status == 'draft'"
+                       decoration-info="status == 'running'"
+                       decoration-warning="status == 'matured'"
+                       decoration-success="status == 'closed'"
+                       decoration-danger="status == 'broken'"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- FORM VIEW -->
+    <record id="bank_fds_form" model="ir.ui.view">
+        <field name="name">bank.fds.form</field>
+        <field name="model">bank.fds</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+
+                    <button name="action_confirm"
+                            type="object"
+                            string="Confirm"
+                            class="btn-primary"
+                            invisible="status != 'draft'"/>
+
+                    <button name="action_break_fd"
+                            type="object"
+                            string="Break FD"
+                            class="btn-danger"
+                            invisible="status != 'running'"/>
+
+                    <field name="status"
+                           widget="statusbar"
+                           statusbar_visible="draft,running,closed,broken"
+                           options="{'clickable': False}"/>
+
+                </header>
+
+                <sheet>
+
+                    <!-- Title -->
+                    <div class="oe_title d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+
+                        <div>
+                            <h1 class="mb-0 fw-bold">
+                                <field name="fd_number"/>
+                            </h1>
+
+                            <div class="d-flex align-items-center gap-2 mt-1 mb-1">
+                                <span class="fs-3 text-muted">
+                                    <field name="account_holder" readonly="1"/>
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="status"
+                                       widget="badge"
+                                       decoration-muted="status == 'draft'"
+                                       decoration-info="status == 'running'"
+                                       decoration-warning="status == 'matured'"
+                                       decoration-success="status == 'closed'"
+                                       decoration-danger="status == 'broken'"/>
+                            </div>
+                        </div>
+
+                        <!-- Cards -->
+                        <div class="d-flex gap-3 flex-wrap">
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 150px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Deposit Amount
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="deposit_amount" readonly="1"/>
+                                </div>
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Interest Rate
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="interest_rate" readonly="1"/>%
+                                </div>
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 170px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Maturity Amount
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="maturity_amount" readonly="1"/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <group>
+                        <group string="FD Information">
+                            <field name="account_id"
+                                   readonly="status != 'draft'"/>
+
+                            <field name="account_holder"
+                                   readonly="1"/>
+
+                            <field name="company_currency_id" invisible="1"/>
+
+                            <field name="deposit_amount"
+                                   readonly="status != 'draft'"/>
+
+                            <field name="tenure_months"
+                                   readonly="status != 'draft'"/>
+                        </group>
+
+                        <group string="Timeline">
+                            <field name="start_date"
+                                   readonly="status != 'draft'"/>
+
+<!--                            <field name="confirmed_date"-->
+<!--                                   readonly="1"/>-->
+
+                            <field name="maturity_date"
+                                   readonly="1"/>
+
+                            <field name="maturity_action"
+                                   readonly="status in ['closed','broken']"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ACTION -->
+    <record id="bank_fds_action" model="ir.actions.act_window">
+        <field name="name">Fixed Deposits</field>
+        <field name="res_model">bank.fds</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- MENU -->
+    <menuitem id="menu_fds"
+              name="Fixed Deposits"
+              parent="menu_bank_root"
+              action="bank_fds_action"
+              sequence="5"/>
+
+</odoo>

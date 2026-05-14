@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+
+    <record id="bank_loan_payment_list" model="ir.ui.view">
+        <field name="name">bank.loan.payment.list</field>
+        <field name="model">bank.loan.payment</field>
+        <field name="arch" type="xml">
+
+            <list decoration-danger="status == 'due'">
+                <field name="payment_date"/>
+                <field name="loan_id"/>
+                <field name="account_id"/>
+                <field name="company_currency_id" invisible="1" optional="hide"/>
+                <field name="amount"/>
+                <field name="penalty_amount"/>
+                <field name="total_amount"/>
+                <field name="status"
+                       widget="badge"
+                       decoration-muted="status == 'draft'"
+                       decoration-warning="status == 'due'"
+                       decoration-success="status == 'done'"
+                       decoration-danger="status == 'fail'"
+                />
+            </list>
+
+        </field>
+    </record>
+
+    <record id="bank_loan_payment_form" model="ir.ui.view">
+        <field name="name">bank.loan.payment.form</field>
+        <field name="model">bank.loan.payment</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <header>
+
+                    <field name="status"
+                           widget="statusbar"
+                           statusbar_visible="draft,due,done,fail"
+                           options="{'clickable': False}"
+                    />
+
+                    <button name="action_pay"
+                            string="Pay"
+                            type="object"
+                            class="btn-primary"
+                            invisible="status == 'done'"
+                    />
+
+                </header>
+
+                <sheet>
+
+                    <!-- ================= TITLE ================= -->
+
+                    <div class="oe_title d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+
+                        <!-- LEFT -->
+                        <div>
+
+                            <h1 class="mb-0 fw-bold">
+
+                                <field name="loan_id"
+                                       readonly="1"/>
+
+                            </h1>
+
+                            <div class="d-flex align-items-center gap-2 mt-1 mb-1">
+
+                                <span class="fs-3 text-muted">
+
+                                    <field name="account_id"
+                                           readonly="1"/>
+
+                                </span>
+
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-1">
+
+                                <field name="status"
+                                       widget="badge"
+                                       decoration-muted="status == 'draft'"
+                                       decoration-warning="status == 'due'"
+                                       decoration-success="status == 'done'"
+                                       decoration-danger="status == 'fail'"
+                                />
+
+                            </div>
+
+                        </div>
+
+                        <!-- RIGHT CARDS -->
+                        <div class="d-flex gap-3 flex-wrap">
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 130px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+
+                                    Amount
+
+                                </div>
+
+                                <div class="fw-500 fs-4">
+
+                                    <field name="amount"
+                                           readonly="1"/>
+
+                                </div>
+
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 130px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+
+                                    Penalty
+
+                                </div>
+
+                                <div class="fw-500 fs-4">
+
+                                    <field name="penalty_amount"
+                                           readonly="1"/>
+
+                                </div>
+
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 130px;">
+
+                                <div class="text-muted"
+                                     style="font-size: 11px;">
+
+                                    Total
+
+                                </div>
+
+                                <div class="fw-500 fs-4">
+
+                                    <field name="total_amount"
+                                           readonly="1"/>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ================= DETAILS ================= -->
+
+                    <group>
+
+                        <group string="Payment Details">
+
+                            <field name="loan_id"
+                                   readonly="1"/>
+
+                            <field name="account_id"
+                                   readonly="1"/>
+
+                            <field name="payment_date"
+                                   readonly="status == 'done'"/>
+
+                        </group>
+
+                        <group string="Amount Details">
+
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="amount"
+                                   readonly="status == 'done'"/>
+
+                            <field name="penalty_amount"
+                                   readonly="1"/>
+
+                            <field name="total_amount"
+                                   readonly="1"/>
+
+                        </group>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <!-- =========================
+         ACTION
+    ========================== -->
+
+    <record id="bank_loan_payment_action" model="ir.actions.act_window">
+        <field name="name">Loan Payments</field>
+        <field name="res_model">bank.loan.payment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="bank_account_list" model="ir.ui.view">
+        <field name="name">bank.account.list</field>
+        <field name="model">bank.accounts</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="opened_date"/>
+                <field name="account_number"/>
+                <field name="customer_id"/>
+                <field name="branch_id"/>
+                <field name="account_type"/>
+                <field name="company_currency_id" invisible="1" optional="hide"/>
+                <field name="current_balance"/>
+                <field name="min_balance"/>
+                <field name="interest_rate"/>
+                <field name="status"
+                       widget="badge"
+                       decoration-success="status == 'active'"
+                       decoration-primary="status == 'draft'"
+                       decoration-danger="status == 'closed'"
+                       decoration-warning="status == 'frozen'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="bank_account_form" model="ir.ui.view">
+        <field name="name">bank.account.form</field>
+        <field name="model">bank.accounts</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="status"
+                           widget="statusbar"
+                           statusbar_visible="draft,active,frozen,closed"
+                           options="{'clickable': False}"/>
+
+                    <button name="action_activate"
+                            string="Activate"
+                            type="object"
+                            class="btn-primary"
+                            invisible="status != 'draft'"/>
+
+                    <button name="%(BMS.action_account_statement_report)d"
+                            string="Print Statement"
+                            type="action"
+                            class="btn-primary"
+                            icon="fa-print"/>
+
+                </header>
+
+                <sheet>
+
+                    <!-- Title -->
+                    <div class="oe_title d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+                        <div>
+                            <h1 class="mb-0 fw-bold">
+                                <field name="account_number"/>
+                            </h1>
+
+                            <div class="d-flex align-items-center gap-2 mt-1 mb-1">
+                                <span class="fs-3 text-muted">
+                                    <field name="customer_id" readonly="1"/>
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="status"
+                                       widget="badge"
+                                       decoration-success="status == 'active'"
+                                       decoration-primary="status == 'draft'"
+                                       decoration-danger="status == 'closed'"
+                                       decoration-warning="status == 'frozen'"/>
+
+                                <field name="account_type" widget="badge"/>
+                            </div>
+                        </div>
+
+                        <!-- Balance cards -->
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Current Balance
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="company_currency_id" invisible="1"/>
+                                    <field name="current_balance" readonly="1"/>
+                                </div>
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Minimum Balance
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="min_balance" readonly="1"/>
+                                </div>
+                            </div>
+
+                            <div class="text-end p-3 rounded"
+                                 style="background: var(--color-background-secondary); min-width: 140px;">
+                                <div class="text-muted" style="font-size: 11px;">
+                                    Interest Rate (%)
+                                </div>
+                                <div class="fw-500 fs-4">
+                                    <field name="interest_rate" readonly="1"/>%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <group>
+                        <group string="Account Details">
+                            <field name="opened_date" readonly="1"/>
+                            <field name="customer_id" readonly="1"/>
+                            <field name="account_type" readonly="status != 'draft'"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Transactions">
+
+                            <field name="transaction_ids" readonly="1">
+
+                                <list decoration-success="status == 'done'"
+                                      decoration-danger="status == 'fail'"
+                                      decoration-warning="status == 'draft'">
+
+                                    <field name="transaction_id"/>
+                                    <field name="date"/>
+                                    <field name="transaction_type"/>
+                                    <field name="mode"/>
+                                    <field name="company_currency_id" invisible="1" optional="hide"/>
+                                    <field name="amount"/>
+                                    <field name="debit"/>
+                                    <field name="credit"/>
+
+                                    <field name="status"
+                                           widget="badge"
+                                           decoration-success="status == 'done'"
+                                           decoration-danger="status == 'fail'"
+                                           decoration-warning="status == 'draft'"
+                                    />
+
+                                    <field name="reference"/>
+
+                                </list>
+
+                            </field>
+
+                            <separator string="Transaction Summary"/>
+
+                            <group col="4">
+
+                                <field name="total_credit"
+                                       readonly="1"/>
+
+                                <field name="total_debit"
+                                       readonly="1"/>
+
+                                <field name="total_amount"
+                                       readonly="1"/>
+
+                                <field name="net_total"
+                                       readonly="1"/>
+
+                            </group>
+
+                        </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="bank_account_action" model="ir.actions.act_window">
+        <field name="name">Accounts</field>
+        <field name="res_model">bank.accounts</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_primary_account"
+              name="Accounts"
+              parent="menu_bank_root"
+              action="bank_account_action"
+              sequence="3"/>
+
+</odoo>

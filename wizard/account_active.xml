@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_account_activation_wizard_form" model="ir.ui.view">
+        <field name="name">account.activation.form</field>
+        <field name="model">account.activation</field>
+        <field name="arch" type="xml">
+            <form string="Activate Account">
+
+                <sheet>
+                    <div class="oe_title mb-4">
+                        <div class="text-muted mt-1">
+                            Add opening deposit to activate account
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Activation Details">
+                            <field name="account_id" readonly="1"/>
+                            <field name="deposit_amount"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <footer>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+</odoo>

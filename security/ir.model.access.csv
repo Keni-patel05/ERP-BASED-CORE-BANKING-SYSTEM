@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+BMS.access_bank_branches,access_bank_branches,BMS.model_bank_branches,base.group_user,1,1,1,1
+BMS.access_bank_customers,access_bank_customers,BMS.model_bank_customers,base.group_user,1,1,1,1
+BMS.access_bank_accounts,access_bank_accounts,BMS.model_bank_accounts,base.group_user,1,1,1,1
+BMS.access_account_activation,access_account_activation,BMS.model_account_activation,base.group_user,1,1,1,1
+BMS.access_bank_transactions,access_bank_transactions,BMS.model_bank_transactions,base.group_user,1,1,1,1
+BMS.access_transaction_message,access_transaction_message,BMS.model_transaction_message,base.group_user,1,1,1,1
+BMS.access_bank_fds,access_bank_fds,BMS.model_bank_fds,base.group_user,1,1,1,1
+BMS.access_bank_loans,access_bank_loans,BMS.model_bank_loans,base.group_user,1,1,1,1
+BMS.access_bank_loan_payment,access_bank_loan_payment,BMS.model_bank_loan_payment,base.group_user,1,1,1,1
+
+
+

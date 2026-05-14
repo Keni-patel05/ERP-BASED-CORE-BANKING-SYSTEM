@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="branch_list_view" model="ir.ui.view">
+        <field name="name">bank.branch.list</field>
+        <field name="model">bank.branches</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="branch_code"/>
+                <field name="ifsc_code"/>
+                <field name="manager_id"/>
+                <field name="branch_type"/>
+                <field name="employee_count"/>
+                <field name="customer_count"/>
+                <field name="status"
+                       widget="badge"
+                       decoration-success="status == 'active'"
+                       decoration-danger="status == 'closed'"/>
+                <field name="city" optional="hide"/>
+                <field name="state_id" optional="hide"/>
+                <field name="country_id" optional="hide"/>
+                <field name="phone" widget="phone" optional="hide"/>
+                <field name="email" widget="email" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="branch_form_view" model="ir.ui.view">
+        <field name="name">bank.branch.form</field>
+        <field name="model">bank.branches</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate"
+                            string="Activate"
+                            type="object"
+                            class="btn-primary"
+                            invisible="status == 'active'"/>
+
+                    <button name="action_close"
+                            string="Close"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="status == 'closed'"/>
+
+                    <field name="status"
+                           widget="statusbar"
+                           options="{'clickable': False}"/>
+                </header>
+
+                <sheet>
+
+                    <div class="oe_title mb-4">
+                        <h1 class="mb-0 fw-bold">
+                            <field name="name"
+                                   placeholder="Branch Name"
+                                   readonly="status == 'closed'"/>
+                        </h1>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="status"
+                                   widget="badge"
+                                   decoration-success="status == 'active'"
+                                   decoration-danger="status == 'closed'"/>
+
+                            <field name="branch_type" widget="badge"/>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Branch Details">
+                            <field name="branch_code"/>
+                            <field name="ifsc_code"/>
+                            <field name="manager_id"/>
+                            <field name="branch_type"/>
+                        </group>
+
+                        <group string="Address">
+                            <div class="o_address_format" colspan="2">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="state_id" placeholder="State" class="o_address_state"/>
+                                <field name="country_id" placeholder="Country" class="o_address_country"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <group>
+
+                        <group string="Contact Information">
+                            <field name="phone"/>
+                            <field name="email"/>
+                        </group>
+
+                        <group string="Operations">
+                            <field name="working_hours"/>
+                            <field name="employee_ids" widget="many2many_tags"/>
+                            <field name="employee_count" readonly="1"/>
+                            <field name="customer_count" readonly="1"/>
+                        </group>
+
+                    </group>
+
+                    <notebook>
+                        <page string="Customers">
+
+                            <field name="customer_ids" readonly="1">
+
+                                <list>
+
+                                    <field name="customer_id"/>
+                                    <field name="customer_name"/>
+                                    <field name="dob" widget="date"/>
+                                    <field name="age"/>
+                                    <field name="gender"/>
+                                    <field name="phone"/>
+                                    <field name="email"/>
+                                    <field name="identification"/>
+                                    <field name="kyc_status"/>
+                                    <field name="status"/>
+
+                                </list>
+
+                            </field>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="bank_branch_action" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">bank.branches</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_bank_root" name="Bank Management"/>
+
+    <menuitem id="menu_branch"
+              name="Branches"
+              parent="menu_bank_root"
+              action="bank_branch_action"
+              groups="base.group_system,bank_management_system.group_profile_mgt_admin"
+              sequence="1"/>
+
+</odoo>
